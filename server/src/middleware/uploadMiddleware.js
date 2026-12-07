@@ -2,8 +2,8 @@ const fs = require("fs");
 const path = require("path");
 const multer = require("multer");
 
+const isServerless = Boolean(process.env.VERCEL);
 const COVERS_DIR = path.resolve(__dirname, "../../uploads/covers");
-fs.mkdirSync(COVERS_DIR, { recursive: true });
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -12,19 +12,25 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/gif",
 ]);
 
-const storage = multer.diskStorage({
-  destination(_req, _file, cb) {
-    cb(null, COVERS_DIR);
-  },
-  filename(_req, file, cb) {
-    const ext = path.extname(file.originalname || "").toLowerCase() || ".png";
-    const safeExt = [".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(ext)
-      ? ext
-      : ".png";
-    const uniqueName = `cover-${Date.now()}-${Math.round(Math.random() * 1e6)}${safeExt}`;
-    cb(null, uniqueName);
-  },
-});
+let storage;
+if (isServerless) {
+  storage = multer.memoryStorage();
+} else {
+  fs.mkdirSync(COVERS_DIR, { recursive: true });
+  storage = multer.diskStorage({
+    destination(_req, _file, cb) {
+      cb(null, COVERS_DIR);
+    },
+    filename(_req, file, cb) {
+      const ext = path.extname(file.originalname || "").toLowerCase() || ".png";
+      const safeExt = [".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(ext)
+        ? ext
+        : ".png";
+      const uniqueName = `cover-${Date.now()}-${Math.round(Math.random() * 1e6)}${safeExt}`;
+      cb(null, uniqueName);
+    },
+  });
+}
 
 const uploadCover = multer({
   storage,
@@ -42,4 +48,5 @@ const uploadCover = multer({
 module.exports = {
   uploadCover,
   COVERS_DIR,
+  isServerless,
 };

@@ -12,8 +12,13 @@ const uploadRoutes = require("./routes/uploadRoutes");
 
 const app = express();
 
+const configuredOrigins = String(env.clientUrl || "")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 const allowedOrigins = new Set(
-  [env.clientUrl, "http://localhost:5173", "http://localhost:3000"]
+  [...configuredOrigins, "http://localhost:5173", "http://localhost:3000"]
     .filter(Boolean)
     .map((origin) => origin.replace(/\/+$/, ""))
 );
@@ -23,7 +28,7 @@ app.use(
     origin(origin, callback) {
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/+$/, "");
-      if (allowedOrigins.has(normalized)) {
+      if (allowedOrigins.has(normalized) || normalized.endsWith(".vercel.app")) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
@@ -32,7 +37,7 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "5mb" }));
 app.use(morgan("dev"));
 
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
