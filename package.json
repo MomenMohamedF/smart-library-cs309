@@ -1,0 +1,12 @@
+{
+  "name": "smart-library-cs309",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS 309 Smart Library & E-Library full-stack project",
+  "scripts": {
+    "dev": "node dev.js",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build"
+  }
+}

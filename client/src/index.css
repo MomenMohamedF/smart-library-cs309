@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  background: #fbfaf7;
+  color: #183346;
+  font-family: "DM Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme="dark"] body {
+  background: #0b1824;
+  color: #e8eef4;
+}
